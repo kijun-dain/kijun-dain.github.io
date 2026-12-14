@@ -137,6 +137,32 @@ footer{padding:28px;text-align:center;font-size:11px;color:#a7ad9d}
 /* 스크롤할 때 살짝 떠오르는 효과 */
 .fade{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
 .fade.show{opacity:1;transform:none}
+
+/* ---------- 첫 화면: 봉투 열기 ---------- */
+.intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:opacity .8s ease,visibility .8s;-webkit-tap-highlight-color:transparent}
+.intro.done{opacity:0;visibility:hidden}
+.intro-top{font-family:var(--serif);color:var(--point);font-size:13px;letter-spacing:.3em;margin-bottom:28px;transition:opacity .4s}
+.env{position:relative;width:290px;height:192px;margin-top:110px;perspective:900px;transition:transform .9s ease}
+.env-back{position:absolute;inset:0;background:#dfe5d5;border-radius:6px;box-shadow:0 14px 30px rgba(60,72,50,.18)}
+.letter{position:absolute;left:14px;right:14px;top:10px;height:172px;background:#fff;border-radius:4px;z-index:1;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);transition:transform 1s cubic-bezier(.2,.7,.2,1) .55s}
+.letter .l-eyebrow{color:var(--point);font-size:11px;letter-spacing:.3em;margin-bottom:12px}
+.letter .l-names{font-size:20px;letter-spacing:.06em}
+.letter .l-names span{color:var(--point);font-size:14px;margin:0 8px;vertical-align:2px}
+.letter .l-date{color:var(--sub);font-size:12.5px;margin-top:10px;letter-spacing:.15em}
+.env-front{position:absolute;inset:0;z-index:2;background:#e8ecdf;border-radius:6px;clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
+.env-front .to{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-family:var(--serif);font-size:13px;color:var(--sub);letter-spacing:.1em}
+.flap{position:absolute;left:0;right:0;top:0;height:64%;z-index:3;background:#d3dac6;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease-in,z-index 0s .3s}
+.seal{position:absolute;left:50%;top:64%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--point);color:#fff;z-index:4;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:opacity .3s,transform .3s}
+.intro-hint{margin-top:44px;font-size:13px;color:var(--sub);letter-spacing:.08em;animation:hint 1.6s ease-in-out infinite;transition:opacity .3s}
+@keyframes hint{0%,100%{opacity:.45}50%{opacity:1}}
+.intro.open .seal{opacity:0;transform:scale(.6)}
+.intro.open .flap{transform:rotateX(180deg);z-index:0}
+.intro.open .letter{transform:translateY(-150px)}
+.intro.open .env{transform:translateY(60px)}
+.intro.open .intro-hint,.intro.open .intro-top{opacity:0;animation:none}
+@media (prefers-reduced-motion: reduce){
+  .flap,.letter,.env,.intro{transition-duration:.01s!important;transition-delay:0s!important}
+}
 </style>
 </head>
 <body>
@@ -254,6 +280,10 @@ const CONFIG = {
 
   // ── 마지막 인사 ──
   closing: '참석이 어려우신 분들도\n축하해 주시는 마음만으로 감사합니다.',
+
+  // ── 첫 화면 봉투 열기 효과 (빼려면 false) ──
+  showIntro: true,
+  introTo: 'To. 소중한 분께',     // 봉투 앞면 글귀
 };
 /* ======================= 여기까지만 수정 =========================
    아래는 화면을 그리는 코드입니다. 고치지 않아도 됩니다.
@@ -494,6 +524,43 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); }
 }), { threshold: 0.15 });
 document.querySelectorAll('.fade').forEach(el => io.observe(el));
+
+// 첫 화면: 봉투를 누르면 열리면서 청첩장이 나타남
+if (CONFIG.showIntro) {
+  const intro = document.createElement('div');
+  intro.className = 'intro';
+  intro.setAttribute('role', 'button');
+  intro.setAttribute('tabindex', '0');
+  intro.setAttribute('aria-label', '청첩장 열기');
+  intro.innerHTML = `
+    <div class="intro-top">WEDDING INVITATION</div>
+    <div class="env">
+      <div class="env-back"></div>
+      <div class="letter">
+        <div class="l-eyebrow">INVITATION</div>
+        <div class="l-names">${esc(g.name)}<span>♥</span>${esc(b.name)}</div>
+        <div class="l-date">${yy}. ${pad(mm + 1)}. ${pad(dd)}</div>
+      </div>
+      <div class="env-front"><div class="to">${esc(CONFIG.introTo || '')}</div></div>
+      <div class="flap"></div>
+      <div class="seal">♥</div>
+    </div>
+    <div class="intro-hint">봉투를 눌러 열어보세요</div>`;
+  document.body.appendChild(intro);
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
+  document.documentElement.style.overflow = 'hidden';   // 열기 전에는 스크롤 막기
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const openIntro = () => {
+    if (intro.classList.contains('open')) return;
+    intro.classList.add('open');
+    setTimeout(() => intro.classList.add('done'), reduce ? 50 : 2100);   // 봉투가 열린 뒤 사라짐
+    setTimeout(() => { intro.remove(); document.documentElement.style.overflow = ''; window.scrollTo(0, 0); }, reduce ? 300 : 2900);
+  };
+  intro.onclick = openIntro;
+  intro.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIntro(); } };
+}
 </script>
 </body>
 </html>
