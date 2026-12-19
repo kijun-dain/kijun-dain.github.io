@@ -108,7 +108,8 @@ h2{font-family:var(--serif);font-weight:400;font-size:20px;margin-bottom:24px}
 /* ---------- 오시는 길 ---------- */
 .venue-name{font-family:var(--serif);font-size:18px}
 .addr{margin:6px 0 22px;font-size:14px;color:var(--sub)}
-.map-img{width:100%;border-radius:10px;margin-bottom:18px;display:block}
+.map-img{width:100%;border-radius:10px;margin-bottom:6px;display:block;background:#fff;cursor:zoom-in;border:1px solid var(--line)}
+.map-tip{font-size:12px;color:var(--sub);margin-bottom:18px}
 .map-img.ph{aspect-ratio:4/3}
 .transport{text-align:left;margin-top:40px}
 .transport dt{font-weight:500;color:var(--point);font-size:14px;margin-top:22px}
@@ -228,9 +229,9 @@ const CONFIG = {
     name: '건국대동문회관 (KU컨벤션웨딩홀)',
     hall: '',                      // 단독홀이라 비움
     address: '서울 광진구 아차산로36길 5',
-    tel: '',                       // 예식장 대표번호 (없으면 '' 로 두면 숨겨짐)
+    tel: '02-447-7005',            // 예식장 대표번호 (없으면 '' 로 두면 숨겨짐)
     // 약도 이미지 (없으면 '' 로 비워두면 숨겨집니다)
-    mapImage: '',
+    mapImage: 'images/map.png',
     // 지도앱 검색어 (보통 예식장 이름 그대로)
     mapQuery: '건국대동문회관',
 
@@ -258,8 +259,9 @@ const CONFIG = {
   // ── 교통 안내 (필요 없는 항목은 줄째로 지우세요) ──
   transport: [
     { title: '지하철', body: '2호선 건대입구역 5번 출구 → 도보 약 5분\n7호선 건대입구역 4번 출구 → 도보 약 5분' },
-    { title: '자가용', body: "내비게이션 검색: '건국대동문회관' 또는 'KU컨벤션웨딩홀'" },
-    { title: '주차',   body: '동문회관 전용 주차장: 하객 1시간 무료\n건국대학교 주차장: 2시간 무료\n※ 전용 주차장이 협소할 수 있어 주차 요원 안내를 따라주세요.\n※ 건국대 수의과대학 주변 주차장이 웨딩홀과 가깝습니다.' },
+    { title: '버스',   body: "'건국대학교앞' 또는 '건대입구역' 정류장 하차\n간선(파랑): 240, 721\n지선(초록): 2222, 2224, 3217, 3220, 4212\n마을(초록): 광진05\n공항버스: 6013 (광진구의회 하차)" },
+    { title: '자가용', body: "내비게이션 검색: 'KU컨벤션웨딩홀' 또는 '건국대학교동문회관'" },
+    { title: '주차',   body: 'KU컨벤션웨딩홀 전용 주차장: 2시간 무료\n건대 수의과대학 주차장: 2시간 무료\n※ 주차 요원의 안내를 받아주세요.' },
   ],
 
   // ── 마음 전하실 곳 (계좌) ──
@@ -407,7 +409,7 @@ let html = `
   <div class="venue-name">${esc(v.name)}</div>
   <div class="muted">${esc(v.hall)}</div>
   <div class="addr">${esc(v.address)}${v.tel ? `<br>Tel. ${esc(v.tel)}` : ''}</div>
-  ${v.mapImage ? img(v.mapImage, 'map-img', '약도 이미지 (images/map.png)') : ''}
+  ${v.mapImage ? `<a href="${esc(v.mapImage)}" target="_blank" rel="noopener">${img(v.mapImage, 'map-img', '약도 이미지 (images/map.png)')}</a><div class="map-tip">약도를 누르면 크게 볼 수 있어요</div>` : ''}
   <div class="btn-row">
     <a class="btn" id="naverRoute" href="${esc(naverWeb)}" target="_blank" rel="noopener">네이버지도 ${hasCoord ? '길찾기' : ''}</a>
     <a class="btn" href="${esc(kakaoLink)}" target="_blank" rel="noopener">카카오맵 ${hasCoord ? '길찾기' : ''}</a>
